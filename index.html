@@ -457,7 +457,7 @@
     </div>
 
     <div class="staff-wrap">
-      <svg id="staff" viewBox="0 0 360 190" aria-label="오선보 음표"></svg>
+      <svg id="staff" viewBox="0 0 360 250" aria-label="큰보표 오선보 음표"></svg>
     </div>
 
     <div class="hint-box" id="hintBox"></div>
@@ -583,40 +583,67 @@
     if (val > cur) localStorage.setItem(getBestKey(), String(val));
   }
 
+  function drawGrandStaffBase(strokeCol) {
+    let html = "";
+    const trebleY = (s) => 104 - s * 7.5;
+    const bassY = (s) => 212 - s * 7.5;
+
+    // Top 5 lines (Treble: steps 0, 2, 4, 6, 8 -> y: 104..44)
+    for (let s = 0; s <= 8; s += 2) {
+      const y = trebleY(s);
+      html += `<line x1="26" y1="${y}" x2="342" y2="${y}" stroke="${strokeCol}" stroke-width="1.8" stroke-linecap="round"/>`;
+    }
+    // Bottom 5 lines (Bass: steps 0, 2, 4, 6, 8 -> y: 212..152)
+    for (let s = 0; s <= 8; s += 2) {
+      const y = bassY(s);
+      html += `<line x1="26" y1="${y}" x2="342" y2="${y}" stroke="${strokeCol}" stroke-width="1.8" stroke-linecap="round"/>`;
+    }
+
+    // Grand staff left barline + SVG curly brace
+    html += `<line x1="26" y1="44" x2="26" y2="212" stroke="${strokeCol}" stroke-width="2.4" stroke-linecap="round"/>`;
+    html += `<path d="M 21 44 C 12 46, 13 88, 13 110 C 13 122, 9 126, 5 128 C 9 130, 13 134, 13 146 C 13 168, 12 210, 21 212" fill="none" stroke="${strokeCol}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+    // Treble & Bass clefs
+    html += `<text x="31" y="102" font-size="76" fill="${strokeCol}" font-family="serif" style="user-select:none">𝄞</text>`;
+    html += `<text x="33" y="198" font-size="62" fill="${strokeCol}" font-family="serif" style="user-select:none">𝄢</text>`;
+
+    return { html, trebleY, bassY };
+  }
+
   function drawOneNote(note, nx, noteCol, strokeCol, stepToY, isActive) {
     let out = "";
     const ny = stepToY(note.step);
     if (note.step <= -2) {
       for (let s = -2; s >= note.step; s -= 2) {
         const ly = stepToY(s);
-        out += `<line x1="${nx - 19}" y1="${ly}" x2="${nx + 19}" y2="${ly}" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round"/>`;
+        out += `<line x1="${nx - 16}" y1="${ly}" x2="${nx + 16}" y2="${ly}" stroke="${strokeCol}" stroke-width="1.9" stroke-linecap="round"/>`;
       }
     }
     if (note.step >= 10) {
       for (let s = 10; s <= note.step; s += 2) {
         const ly = stepToY(s);
-        out += `<line x1="${nx - 19}" y1="${ly}" x2="${nx + 19}" y2="${ly}" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round"/>`;
+        out += `<line x1="${nx - 16}" y1="${ly}" x2="${nx + 16}" y2="${ly}" stroke="${strokeCol}" stroke-width="1.9" stroke-linecap="round"/>`;
       }
     }
     if (isActive) {
-      out += `<circle cx="${nx}" cy="${ny}" r="18" fill="none" stroke="#FF6B4A" stroke-width="2" stroke-dasharray="3 3" opacity="0.75"/>`;
+      out += `<circle cx="${nx}" cy="${ny}" r="15" fill="none" stroke="#FF6B4A" stroke-width="2" stroke-dasharray="3 3" opacity="0.8"/>`;
     }
-    out += `<ellipse cx="${nx}" cy="${ny}" rx="11.5" ry="8.2" transform="rotate(-18 ${nx} ${ny})" fill="${noteCol}"/>`;
+    out += `<ellipse cx="${nx}" cy="${ny}" rx="9.5" ry="6.8" transform="rotate(-18 ${nx} ${ny})" fill="${noteCol}"/>`;
     if (note.step < 4) {
-      out += `<line x1="${nx + 10.2}" y1="${ny - 2}" x2="${nx + 10.2}" y2="${ny - 48}" stroke="${noteCol}" stroke-width="2.4" stroke-linecap="round"/>`;
+      out += `<line x1="${nx + 8.4}" y1="${ny - 1.5}" x2="${nx + 8.4}" y2="${ny - 38}" stroke="${noteCol}" stroke-width="2.2" stroke-linecap="round"/>`;
     } else {
-      out += `<line x1="${nx - 10.2}" y1="${ny + 2}" x2="${nx - 10.2}" y2="${ny + 48}" stroke="${noteCol}" stroke-width="2.4" stroke-linecap="round"/>`;
+      out += `<line x1="${nx - 8.4}" y1="${ny + 1.5}" x2="${nx - 8.4}" y2="${ny + 38}" stroke="${noteCol}" stroke-width="2.2" stroke-linecap="round"/>`;
     }
     return out;
   }
 
   function drawNotePop(nx, ny, text) {
-    const px = Math.min(nx + 16, 308);
-    const py = Math.max(ny - 34, 8);
+    const px = Math.min(nx + 14, 310);
+    const py = Math.max(ny - 30, 6);
     return `
       <g class="note-pop">
-        <rect x="${px}" y="${py}" width="40" height="26" rx="13" fill="#16A34A"/>
-        <text x="${px + 20}" y="${py + 17.5}" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF" font-family="Pretendard, system-ui, sans-serif">${text}!</text>
+        <rect x="${px}" y="${py}" width="38" height="24" rx="12" fill="#16A34A"/>
+        <text x="${px + 19}" y="${py + 16.5}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF" font-family="Pretendard, system-ui, sans-serif">${text}!</text>
       </g>
     `;
   }
@@ -626,18 +653,10 @@
     const isDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     const strokeCol = isDark ? "#A49DB2" : "#3A3344";
     const noteCol = highlightColor || (isDark ? "#F5F2FA" : "#1F1B24");
-    const stepToY = (s) => 134 - s * 9;
 
-    let html = "";
-    for (let s = 0; s <= 8; s += 2) {
-      const y = stepToY(s);
-      html += `<line x1="24" y1="${y}" x2="336" y2="${y}" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round"/>`;
-    }
-    if (note.clef === "treble") {
-      html += `<text x="36" y="133" font-size="94" fill="${strokeCol}" font-family="serif" style="user-select:none">𝄞</text>`;
-    } else {
-      html += `<text x="38" y="120" font-size="76" fill="${strokeCol}" font-family="serif" style="user-select:none">𝄢</text>`;
-    }
+    const base = drawGrandStaffBase(strokeCol);
+    let html = base.html;
+    const stepToY = note.clef === "treble" ? base.trebleY : base.bassY;
     html += drawOneNote(note, 215, noteCol, strokeCol, stepToY, false);
     if (showPop) {
       html += drawNotePop(215, stepToY(note.step), note.sol);
@@ -649,19 +668,9 @@
     const svg = document.getElementById("staff");
     const isDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     const strokeCol = isDark ? "#A49DB2" : "#3A3344";
-    const stepToY = (s) => 134 - s * 9;
 
-    let html = "";
-    for (let s = 0; s <= 8; s += 2) {
-      const y = stepToY(s);
-      html += `<line x1="20" y1="${y}" x2="342" y2="${y}" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round"/>`;
-    }
-    const clef = seq[0].clef;
-    if (clef === "treble") {
-      html += `<text x="26" y="133" font-size="90" fill="${strokeCol}" font-family="serif" style="user-select:none">𝄞</text>`;
-    } else {
-      html += `<text x="28" y="120" font-size="72" fill="${strokeCol}" font-family="serif" style="user-select:none">𝄢</text>`;
-    }
+    const base = drawGrandStaffBase(strokeCol);
+    let html = base.html;
     const xs = [126, 188, 250, 312];
     seq.forEach((n, idx) => {
       let col = isDark ? "#6E677D" : "#94A3B8";
@@ -672,10 +681,13 @@
       } else if (idx === activeIdx) {
         col = "#FF6B4A";
       }
+      const stepToY = n.clef === "treble" ? base.trebleY : base.bassY;
       html += drawOneNote(n, xs[idx], col, strokeCol, stepToY, !allDoneColor && idx === activeIdx);
     });
     if (typeof popIdx === "number" && seq[popIdx]) {
-      html += drawNotePop(xs[popIdx], stepToY(seq[popIdx].step), seq[popIdx].sol);
+      const popNote = seq[popIdx];
+      const popStepToY = popNote.clef === "treble" ? base.trebleY : base.bassY;
+      html += drawNotePop(xs[popIdx], popStepToY(popNote.step), popNote.sol);
     }
     svg.innerHTML = html;
   }
@@ -734,7 +746,7 @@
       currentSeq = [];
       seqIdx = 0;
 
-      document.getElementById("clefTag").textContent = currentNote.clef === "treble" ? "높은음자리표" : "낮은음자리표";
+      document.getElementById("clefTag").textContent = currentNote.clef === "treble" ? "큰보표 · 높은음자리" : "큰보표 · 낮은음자리";
       hintBox.textContent = currentNote.hint;
       fb.className = "feedback-banner idle";
       fb.textContent = micOn ? "🎤 피아노로 해당 음을 쳐 보세요!" : "아래에서 알맞은 계이름을 눌러 보세요!";
@@ -746,7 +758,7 @@
       seqIdx = 0;
       currentNote = currentSeq[0];
 
-      const clefLabel = currentNote.clef === "treble" ? "높은음자리표" : "낮은음자리표";
+      const clefLabel = currentNote.clef === "treble" ? "큰보표(위)" : "큰보표(아래)";
       document.getElementById("clefTag").textContent = `${clefLabel} · ${PAT_LABELS[activePatternType]}`;
       hintBox.textContent = `지금 칠 음: ${currentNote.label} (총 4음 순서대로: ${currentSeq.map((n) => n.sol).join("-")})`;
       fb.className = "feedback-banner idle";
