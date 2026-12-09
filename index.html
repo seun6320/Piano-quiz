@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>계이름 퀴즈 게임</title>
+<style>
+  :root {
+    --bg: #FFF9F0;
+    --card: #FFFFFF;
+    --ink: #242129;
+    --muted: #787182;
+    --line: #EFE6D8;
+    --accent: #FF6B4A;
+    --accent-soft: #FFF0EB;
+    --good: #16A34A;
+    --good-soft: #DCFCE7;
+    --bad: #E11D48;
+    --bad-soft: #FFE4E6;
+    --gold: #F59E0B;
+    --shadow: 0 10px 28px rgba(48, 34, 20, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17151C;
+      --card: #221F2A;
+      --ink: #F5F2FA;
+      --muted: #A49DB2;
+      --line: #332E3F;
+      --accent: #FF7B5C;
+      --accent-soft: #3B2420;
+      --good: #4ADE80;
+      --good-soft: #173624;
+      --bad: #FB7185;
+      --bad-soft: #3D1A24;
+      --gold: #FBBF24;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100dvh;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .title-box h1 {
+    margin: 0;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .title-box p {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .top-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .pill-btn {
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pill-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .lvl-btn {
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 10px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .lvl-btn:active { transform: scale(0.97); }
+  .lvl-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .lvl-name {
+    font-family: "Jua", sans-serif;
+    font-size: 15px;
+    display: block;
+  }
+  .lvl-sub {
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .combo-badge {
+    background: #FEF3C7;
+    color: #B45309;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  @media (prefers-color-scheme: dark) {
+    .combo-badge { background: #3D2E10; color: #FCD34D; }
+  }
+
+  .stage {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+  }
+  .stage-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .clef-tag {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .stage-tools {
+    display: flex;
+    gap: 6px;
+  }
+  .mini-tool {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .staff-wrap {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  svg#staff {
+    width: 100%;
+    height: auto;
+    max-height: 215px;
+    overflow: visible;
+  }
+  .feedback-banner {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: "Jua", sans-serif;
+    font-size: 18px;
+    padding: 6px 14px;
+    border-radius: 12px;
+    width: 100%;
+    transition: all 0.15s ease;
+  }
+  .feedback-banner.idle { color: var(--muted); font-size: 14px; font-family: "Pretendard", sans-serif; }
+  .feedback-banner.good { background: var(--good-soft); color: var(--good); }
+  .feedback-banner.bad { background: var(--bad-soft); color: var(--bad); }
+
+  .hint-box {
+    font-size: 13px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 7px 12px;
+    border-radius: 10px;
+    display: none;
+    text-align: center;
+    width: 100%;
+  }
+  .hint-box.show { display: block; }
+
+  .keys-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 520px) {
+    .keys-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .note-btn {
+    border: none;
+    border-radius: 18px;
+    padding: 16px 6px 13px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: #FFFFFF;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+  }
+  .note-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+  }
+  .note-btn:disabled {
+    opacity: 0.65;
+    cursor: default;
+  }
+  .note-btn.correct-pop {
+    outline: 4px solid var(--good);
+    transform: scale(1.04);
+  }
+  .note-btn.wrong-shake {
+    outline: 4px solid var(--bad);
+    opacity: 0.5;
+  }
+  .sol-ko {
+    font-family: "Jua", sans-serif;
+    font-size: 24px;
+    line-height: 1;
+  }
+  .sol-en {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.9;
+  }
+  .c-do { background: #FF595E; }
+  .c-re { background: #FF924C; }
+  .c-mi { background: #EAB308; }
+  .c-fa { background: #22C55E; }
+  .c-sol { background: #0EA5E9; }
+  .c-la { background: #6366F1; }
+  .c-si { background: #A855F7; }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 28px 20px;
+    text-align: center;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .result-card.show { display: flex; }
+  .stars { font-size: 40px; letter-spacing: 6px; }
+  .result-title {
+    font-family: "Jua", sans-serif;
+    font-size: 26px;
+    margin: 0;
+  }
+  .result-sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin: 0;
+  }
+  .primary-btn {
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: "Jua", sans-serif;
+    font-size: 18px;
+    padding: 14px 28px;
+    border-radius: 16px;
+    cursor: pointer;
+    margin-top: 6px;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
+  }
+  .primary-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="title-box">
+      <h1>🎹 계이름 퀴즈 게임</h1>
+      <p>포텐셜키즈 음악교습소 · 오선보 음표 맞히기</p>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="micToggle" type="button">🎤 피아노 인식</button>
+      <button class="pill-btn active" id="soundToggle" type="button">🔊 소리</button>
+      <button class="pill-btn" id="modeToggle" type="button">10문제</button>
+    </div>
+  </div>
+
+  <div class="levels">
+    <button class="lvl-btn active" data-lvl="easy" type="button">
+      <span class="lvl-name">🌱 초급</span>
+      <span class="lvl-sub">높은음자리표 · 도~도</span>
+    </button>
+    <button class="lvl-btn" data-lvl="medium" type="button">
+      <span class="lvl-name">🌿 중급</span>
+      <span class="lvl-sub">낮은음자리표 · 도~도</span>
+    </button>
+    <button class="lvl-btn" data-lvl="hard" type="button">
+      <span class="lvl-name">🌟 고급</span>
+      <span class="lvl-sub">높은+낮은 · 넓은 음역</span>
+    </button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-label">진행</span>
+      <span id="progressText">1 / 10</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">점수</span>
+      <span id="scoreText">0점</span>
+    </div>
+    <div class="stat-item">
+      <span class="combo-badge" id="comboText">🔥 0콤보</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">최고</span>
+      <span id="bestText">0점</span>
+    </div>
+  </div>
+
+  <div class="stage" id="gameStage">
+    <div class="stage-top">
+      <span class="clef-tag" id="clefTag">높은음자리표</span>
+      <div class="stage-tools">
+        <button class="mini-tool" id="replayBtn" type="button">🎵 다시 듣기</button>
+        <button class="mini-tool" id="hintBtn" type="button">💡 힌트</button>
+      </div>
+    </div>
+
+    <div class="staff-wrap">
+      <svg id="staff" viewBox="0 0 360 190" aria-label="오선보 음표"></svg>
+    </div>
+
+    <div class="hint-box" id="hintBox"></div>
+    <div class="hint-box" id="micStatusBox" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);"></div>
+    <div class="feedback-banner idle" id="feedbackBanner">아래에서 알맞은 계이름을 눌러 보세요!</div>
+  </div>
+
+  <div class="keys-grid" id="keysGrid">
+    <button class="note-btn c-do" data-sol="도" type="button"><span class="sol-ko">도</span><span class="sol-en">C</span></button>
+    <button class="note-btn c-re" data-sol="레" type="button"><span class="sol-ko">레</span><span class="sol-en">D</span></button>
+    <button class="note-btn c-mi" data-sol="미" type="button"><span class="sol-ko">미</span><span class="sol-en">E</span></button>
+    <button class="note-btn c-fa" data-sol="파" type="button"><span class="sol-ko">파</span><span class="sol-en">F</span></button>
+    <button class="note-btn c-sol" data-sol="솔" type="button"><span class="sol-ko">솔</span><span class="sol-en">G</span></button>
+    <button class="note-btn c-la" data-sol="라" type="button"><span class="sol-ko">라</span><span class="sol-en">A</span></button>
+    <button class="note-btn c-si" data-sol="시" type="button"><span class="sol-ko">시</span><span class="sol-en">B</span></button>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="stars" id="resultStars">⭐⭐⭐</div>
+    <h2 class="result-title" id="resultTitle">참 잘했어요!</h2>
+    <p class="result-sub" id="resultSub">10문제 중 10개 정답 · 100점</p>
+    <button class="primary-btn" id="restartBtn" type="button">다시 도전하기 🎶</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Step 0 = bottom line (line 1) of the 5-line staff.
+  // Each step is 1 line or space up (step +2 = next line).
+  // Line 1=0, Space 1=1, Line 2=2, Space 2=3, Line 3=4, Space 3=5, Line 4=6, Space 4=7, Line 5=8.
+  const TREBLE_NOTES = [
+    { id: "C4", sol: "도", label: "가온다 도", clef: "treble", step: -2, hint: "오선 아래 첫 번째 덧줄에 걸려 있는 '도'예요!" },
+    { id: "D4", sol: "레", label: "레", clef: "treble", step: -1, hint: "맨 아랫줄(미) 바로 밑에 매달려 있어요." },
+    { id: "E4", sol: "미", label: "미", clef: "treble", step: 0, hint: "높은음자리표 첫 번째 줄(맨 아랫줄)이에요!" },
+    { id: "F4", sol: "파", label: "파", clef: "treble", step: 1, hint: "첫 번째 칸이에요. 미 바로 위!" },
+    { id: "G4", sol: "솔", label: "솔", clef: "treble", step: 2, hint: "높은음자리표가 시작되는 두 번째 줄이에요!" },
+    { id: "A4", sol: "라", label: "라", clef: "treble", step: 3, hint: "두 번째 칸이에요. 솔 바로 위!" },
+    { id: "B4", sol: "시", label: "시", clef: "treble", step: 4, hint: "세 번째 줄(가운데 줄)이에요!" },
+    { id: "C5", sol: "도", label: "높은 도", clef: "treble", step: 5, hint: "세 번째 칸이에요. 높은 도!" },
+    { id: "D5", sol: "레", label: "높은 레", clef: "treble", step: 6, hint: "네 번째 줄이에요!" },
+    { id: "E5", sol: "미", label: "높은 미", clef: "treble", step: 7, hint: "네 번째 칸이에요!" },
+    { id: "F5", sol: "파", label: "높은 파", clef: "treble", step: 8, hint: "다섯 번째 줄(맨 윗줄)이에요!" },
+    { id: "G5", sol: "솔", label: "높은 솔", clef: "treble", step: 9, hint: "맨 윗줄 바로 위예요!" },
+    { id: "A5", sol: "라", label: "높은 라", clef: "treble", step: 10, hint: "오선 위 첫 번째 덧줄이에요!" }
+  ];
+
+  const BASS_NOTES = [
+    { id: "C3", sol: "도", label: "낮은 도", clef: "bass", step: 3, hint: "낮은음자리표 두 번째 칸이에요!" },
+    { id: "D3", sol: "레", label: "낮은 레", clef: "bass", step: 4, hint: "낮은음자리표 세 번째 줄(가운데 줄)이에요!" },
+    { id: "E3", sol: "미", label: "낮은 미", clef: "bass", step: 5, hint: "낮은음자리표 세 번째 칸이에요!" },
+    { id: "F3", sol: "파", label: "낮은 파", clef: "bass", step: 6, hint: "낮은음자리표 점 두 개 사이 네 번째 줄이에요!" },
+    { id: "G3", sol: "솔", label: "낮은 솔", clef: "bass", step: 7, hint: "낮은음자리표 네 번째 칸이에요!" },
+    { id: "A3", sol: "라", label: "낮은 라", clef: "bass", step: 8, hint: "낮은음자리표 다섯 번째 줄(맨 윗줄)이에요!" },
+    { id: "B3", sol: "시", label: "낮은 시", clef: "bass", step: 9, hint: "맨 윗줄 바로 위예요!" },
+    { id: "C4", sol: "도", label: "가온다 도", clef: "bass", step: 10, hint: "오선 위 첫 번째 덧줄! 가온다 '도'예요." }
+  ];
+
+  const POOLS = {
+    easy: TREBLE_NOTES.slice(0, 8), // C4 ~ C5
+    medium: BASS_NOTES,             // C3 ~ C4
+    hard: TREBLE_NOTES.concat(BASS_NOTES)
+  };
+
+  let level = "easy";
+  let endless = false;
+  let soundOn = true;
+  let roundTotal = 10;
+  let qIndex = 0;
+  let score = 0;
+  let correctCount = 0;
+  let combo = 0;
+  let currentNote = null;
+  let locked = false;
+
+  
+  const FREQS = {
+    C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94,
+    C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
+    C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00
+  };
+  let actx = null;
+  function playNoteSound(noteId) {
+    if (!soundOn || !FREQS[noteId]) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      if (!actx) actx = new AC();
+      if (actx.state === "suspended") actx.resume();
+      const now = actx.currentTime;
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(FREQS[noteId], now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.28, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.connect(gain);
+      gain.connect(actx.destination);
+      osc.start(now);
+      osc.stop(now + 0.56);
+    } catch (_) {}
+  }
+
+  function getBestKey(lvl) {
+    return "best_score_" + lvl;
+  }
+  function loadBest() {
+    const v = localStorage.getItem(getBestKey(level));
+    return v ? parseInt(v, 10) || 0 : 0;
+  }
+  function saveBest(val) {
+    const cur = loadBest();
+    if (val > cur) {
+      localStorage.setItem(getBestKey(level), String(val));
+    }
+  }
+
+  function renderStaff(note, highlightColor) {
+    const svg = document.getElementById("staff");
+    const isDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const strokeCol = isDark ? "#A49DB2" : "#3A3344";
+    const noteCol = highlightColor || (isDark ? "#F5F2FA" : "#1F1B24");
+
+    // Y coordinates: line 1 (step 0) = 134, step spacing = 9 (so line spacing = 18)
+    const stepToY = (s) => 134 - s * 9;
+
+    let html = "";
+    // 5 staff lines (steps 0, 2, 4, 6, 8)
+    for (let s = 0; s <= 8; s += 2) {
+      const y = stepToY(s);
+      html += `<line x1="28" y1="${y}" x2="332" y2="${y}" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round"/>`;
+    }
+
+    // Clef glyph
+    if (note.clef === "treble") {
+      html += `<text x="42" y="133" font-size="94" fill="${strokeCol}" font-family="serif" style="user-select:none">𝄞</text>`;
+    } else {
+      html += `<text x="44" y="120" font-size="76" fill="${strokeCol}" font-family="serif" style="user-select:none">𝄢</text>`;
+    }
+
+    // Ledger lines if step <= -2 or step >= 10
+    const nx = 215;
+    const ny = stepToY(note.step);
+    if (note.step <= -2) {
+      for (let s = -2; s >= note.step; s -= 2) {
+        const ly = stepToY(s);
+        html += `<line x1="${nx - 24}" y1="${ly}" x2="${nx + 24}" y2="${ly}" stroke="${strokeCol}" stroke-width="2.2" stroke-linecap="round"/>`;
+      }
+    }
+    if (note.step >= 10) {
+      for (let s = 10; s <= note.step; s += 2) {
+        const ly = stepToY(s);
+        html += `<line x1="${nx - 24}" y1="${ly}" x2="${nx + 24}" y2="${ly}" stroke="${strokeCol}" stroke-width="2.2" stroke-linecap="round"/>`;
+      }
+    }
+
+    // Note head (tilted ellipse)
+    html += `<ellipse cx="${nx}" cy="${ny}" rx="12.5" ry="9" transform="rotate(-18 ${nx} ${ny})" fill="${noteCol}"/>`;
+
+    // Stem: up if step < 4, down if step >= 4
+    if (note.step < 4) {
+      html += `<line x1="${nx + 11.2}" y1="${ny - 2}" x2="${nx + 11.2}" y2="${ny - 52}" stroke="${noteCol}" stroke-width="2.6" stroke-linecap="round"/>`;
+    } else {
+      html += `<line x1="${nx - 11.2}" y1="${ny + 2}" x2="${nx - 11.2}" y2="${ny + 52}" stroke="${noteCol}" stroke-width="2.6" stroke-linecap="round"/>`;
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function updateStats() {
+    document.getElementById("progressText").textContent = endless ? `${qIndex + 1}번` : `${Math.min(qIndex + 1, roundTotal)} / ${roundTotal}`;
+    document.getElementById("scoreText").textContent = `${score}점`;
+    document.getElementById("comboText").textContent = `🔥 ${combo}콤보`;
+    document.getElementById("bestText").textContent = `${loadBest()}점`;
+  }
+
+  function pickNextNote() {
+    const pool = POOLS[level];
+    let candidate = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && currentNote && candidate.id === currentNote.id && candidate.clef === currentNote.clef) {
+      candidate = pool[(pool.indexOf(candidate) + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length];
+    }
+    currentNote = candidate;
+    locked = false;
+
+    document.getElementById("clefTag").textContent = currentNote.clef === "treble" ? "높은음자리표" : "낮은음자리표";
+    const hintBox = document.getElementById("hintBox");
+    hintBox.classList.remove("show");
+    hintBox.textContent = currentNote.hint;
+
+    const fb = document.getElementById("feedbackBanner");
+    fb.className = "feedback-banner idle";
+    fb.textContent = "아래에서 알맞은 계이름을 눌러 보세요!";
+
+    document.querySelectorAll(".note-btn").forEach((b) => {
+      b.disabled = false;
+      b.classList.remove("correct-pop", "wrong-shake");
+    });
+
+    renderStaff(currentNote);
+    updateStats();
+  }
+
+  function showResult() {
+    saveBest(score);
+    updateStats();
+    document.getElementById("gameStage").style.display = "none";
+    document.getElementById("keysGrid").style.display = "none";
+    const card = document.getElementById("resultCard");
+    card.classList.add("show");
+
+    let stars = "⭐";
+    let title = "조금만 더 연습해 봐요!";
+    if (correctCount >= 9) {
+      stars = "⭐⭐⭐";
+      title = "완벽해요! 계이름 마스터 🎉";
+    } else if (correctCount >= 6) {
+      stars = "⭐⭐";
+      title = "아주 잘했어요! 👏";
+    }
+    document.getElementById("resultStars").textContent = stars;
+    document.getElementById("resultTitle").textContent = title;
+    document.getElementById("resultSub").textContent = `${roundTotal}문제 중 ${correctCount}개 정답 · 최종 ${score}점`;
+  }
+
+  function startRound() {
+    qIndex = 0;
+    score = 0;
+    correctCount = 0;
+    combo = 0;
+    document.getElementById("gameStage").style.display = "flex";
+    document.getElementById("keysGrid").style.display = "grid";
+    document.getElementById("resultCard").classList.remove("show");
+    pickNextNote();
+  }
+
+  document.querySelectorAll(".note-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (locked || !currentNote) return;
+      locked = true;
+      const picked = btn.dataset.sol;
+      const fb = document.getElementById("feedbackBanner");
+      playNoteSound(currentNote.id);
+
+      document.querySelectorAll(".note-btn").forEach((b) => { b.disabled = true; });
+
+      if (picked === currentNote.sol) {
+        combo += 1;
+        correctCount += 1;
+        const gained = 10 + Math.min(combo - 1, 5) * 2;
+        score += gained;
+        if (endless) saveBest(score);
+        btn.classList.add("correct-pop");
+        renderStaff(currentNote, "#16A34A");
+        fb.className = "feedback-banner good";
+        fb.textContent = `정답! ${currentNote.label} (+${gained}점)`;
+      } else {
+        combo = 0;
+        btn.classList.add("wrong-shake");
+        document.querySelector(`.note-btn[data-sol="${currentNote.sol}"]`).classList.add("correct-pop");
+        renderStaff(currentNote, "#E11D48");
+        fb.className = "feedback-banner bad";
+        fb.textContent = `아쉬워요! 정답은 '${currentNote.label}'이에요`;
+      }
+      updateStats();
+
+      setTimeout(() => {
+        qIndex += 1;
+        if (!endless && qIndex >= roundTotal) {
+          showResult();
+        } else {
+          pickNextNote();
+        }
+      }, 1150);
+    });
+  });
+
+  document.querySelectorAll(".lvl-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".lvl-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      level = btn.dataset.lvl;
+      startRound();
+    });
+  });
+
+  document.getElementById("soundToggle").addEventListener("click", (e) => {
+    soundOn = !soundOn;
+    e.currentTarget.classList.toggle("active", soundOn);
+    e.currentTarget.textContent = soundOn ? "🔊 소리" : "🔇 무음";
+  });
+
+  document.getElementById("modeToggle").addEventListener("click", (e) => {
+    endless = !endless;
+    e.currentTarget.classList.toggle("active", endless);
+    e.currentTarget.textContent = endless ? "무제한" : "10문제";
+    startRound();
+  });
+
+  document.getElementById("replayBtn").addEventListener("click", () => {
+    if (currentNote) playNoteSound(currentNote.id);
+  });
+
+  document.getElementById("hintBtn").addEventListener("click", () => {
+    const hb = document.getElementById("hintBox");
+    hb.classList.toggle("show");
+  });
+
+  document.getElementById("restartBtn").addEventListener("click", startRound);
+
+  // --- Real Piano Microphone Pitch Detection ---
+  const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  const SOL_MAP = { "C":"도", "D":"레", "E":"미", "F":"파", "G":"솔", "A":"라", "B":"시" };
+  let micOn = false;
+  let micStream = null;
+  let micCtx = null;
+  let analyser = null;
+  let micBuf = null;
+  let micRaf = null;
+  let lastHeardSol = "";
+  let stableFrames = 0;
+  let cooldownUntil = 0;
+
+  function freqToNote(freq) {
+    if (!freq || freq < 90 || freq > 1300) return null;
+    const midi = Math.round(12 * Math.log2(freq / 440) + 69);
+    const name = NOTE_NAMES[((midi % 12) + 12) % 12];
+    const octave = Math.floor(midi / 12) - 1;
+    const sol = SOL_MAP[name] || null;
+    return { midi, name, octave, sol, label: sol ? `${sol} (${name}${octave})` : `${name}${octave}` };
+  }
+
+  function autoCorrelate(buf, sampleRate) {
+    const SIZE = buf.length;
+    let rms = 0;
+    for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / SIZE);
+    if (rms < 0.015) return -1;
+
+    let r1 = 0, r2 = SIZE - 1, thres = 0.2;
+    for (let i = 0; i < SIZE / 2; i++) {
+      if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+    }
+    for (let i = 1; i < SIZE / 2; i++) {
+      if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+    }
+    const slice = buf.slice(r1, r2);
+    const len = slice.length;
+    if (len < 32) return -1;
+
+    const c = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      let sum = 0;
+      for (let j = 0; j < len - i; j++) sum += slice[j] * slice[j + i];
+      c[i] = sum;
+    }
+    let d = 0;
+    while (d < len - 1 && c[d] > c[d + 1]) d++;
+    let maxval = -1, maxpos = -1;
+    for (let i = d; i < len; i++) {
+      if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+    }
+    if (maxpos <= 0 || c[0] <= 0 || maxval / c[0] < 0.72) return -1;
+
+    let T0 = maxpos;
+    if (T0 > 0 && T0 < len - 1) {
+      const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+      const a = (x1 + x3 - 2 * x2) / 2;
+      const b = (x3 - x1) / 2;
+      if (a) T0 = T0 - b / (2 * a);
+    }
+    return sampleRate / T0;
+  }
+
+  function setMicStatus(msg, show = true) {
+    const box = document.getElementById("micStatusBox");
+    box.textContent = msg;
+    box.classList.toggle("show", show);
+  }
+
+  function stopMic() {
+    micOn = false;
+    if (micRaf) cancelAnimationFrame(micRaf);
+    micRaf = null;
+    if (micStream) {
+      micStream.getTracks().forEach((t) => t.stop());
+      micStream = null;
+    }
+    if (micCtx) {
+      try { micCtx.close(); } catch (_) {}
+      micCtx = null;
+    }
+    const btn = document.getElementById("micToggle");
+    btn.classList.remove("active");
+    btn.textContent = "🎤 피아노 인식";
+    setMicStatus("", false);
+  }
+
+  function micLoop() {
+    if (!micOn || !analyser) return;
+    analyser.getFloatTimeDomainData(micBuf);
+    const now = Date.now();
+    if (!locked && currentNote && now > cooldownUntil) {
+      const freq = autoCorrelate(micBuf, micCtx.sampleRate);
+      const info = freqToNote(freq);
+      if (info && info.sol) {
+        setMicStatus(`🎹 지금 들리는 음: ${info.label}`, true);
+        if (info.sol === lastHeardSol) {
+          stableFrames += 1;
+        } else {
+          lastHeardSol = info.sol;
+          stableFrames = 1;
+        }
+        if (stableFrames >= 4) {
+          stableFrames = 0;
+          lastHeardSol = "";
+          cooldownUntil = now + 1500;
+          const targetBtn = document.querySelector(`.note-btn[data-sol="${info.sol}"]`);
+          if (targetBtn) targetBtn.click();
+        }
+      } else {
+        stableFrames = 0;
+        setMicStatus("🎤 피아노 건반을 눌러 보세요...", true);
+      }
+    }
+    micRaf = requestAnimationFrame(micLoop);
+  }
+
+  async function startMic() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
+      setMicStatus("이 브라우저에서는 마이크를 사용할 수 없어요. 사파리(Safari)나 크롬으로 열어 주세요!", true);
+      return;
+    }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      });
+      micCtx = new AC();
+      if (micCtx.state === "suspended") await micCtx.resume();
+      const src = micCtx.createMediaStreamSource(micStream);
+      analyser = micCtx.createAnalyser();
+      analyser.fftSize = 4096;
+      micBuf = new Float32Array(analyser.fftSize);
+      src.connect(analyser);
+      micOn = true;
+      const btn = document.getElementById("micToggle");
+      btn.classList.add("active");
+      btn.textContent = "🎤 인식 중";
+      setMicStatus("🎤 피아노 건반을 눌러 보세요...", true);
+      micLoop();
+    } catch (err) {
+      stopMic();
+      setMicStatus("마이크 권한이 거부되었거나 사용할 수 없어요. 브라우저 주소창 옆 설정에서 마이크를 허용해 주세요!", true);
+    }
+  }
+
+  document.getElementById("micToggle").addEventListener("click", () => {
+    if (micOn) stopMic();
+    else startMic();
+  });
+
+  startRound();
+})();
+</script>
+</body>
+</html>
